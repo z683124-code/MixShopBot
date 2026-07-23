@@ -1,7 +1,11 @@
+import os
 import asyncio
 import logging
 import re
 import sys
+import threading
+from http.server import HTTPServer, BaseHTTPRequestHandler
+
 from aiogram import Bot, Dispatcher, F, types
 from aiogram.filters import Command, CommandStart
 from aiogram.fsm.context import FSMContext
@@ -16,15 +20,34 @@ from aiogram.types import (
 )
 
 # =============================================================
-# SOZLAMALAR (TOKEN, ADMIN ID VA MANZILLARNI O'ZGARTIRING)
+# 🌐 RENDER PORTINI FOALLASHTIRUVCHI DUMMY SERVER
 # =============================================================
-BOT_TOKEN = "8600909706:AAFgIpZDVBBJAxWqXPiy9gXpx6Y8WS5nO-0"  # Bot tokeni
-ADMIN_ID = 8735232214  # Admin ID raqami
+class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b"Bot is alive!")
 
-# 👇 MANA SHU YERGA O'ZINGIZNING KANAL VA ADMIN USERNAME'INGIZNI YOZING:
-# (Boshidagi @ belgisiz yozing)
-CHANNEL_USERNAME = "MixShop_Kanal"  # Masalan: mixshop_uz
-ADMIN_USERNAME = "MixShop_Admin"    # Masalan: ali_admin
+    def log_message(self, format, *args):
+        # Keraksiz HTTP loglarini yashirish
+        return
+
+def run_dummy_server():
+    port = int(os.environ.get("PORT", 10000))
+    server = HTTPServer(("0.0.0.0", port), SimpleHTTPRequestHandler)
+    server.serve_forever()
+
+# Serverni bot start berilishidan oldin alohida thread'da ishga tushiramiz
+threading.Thread(target=run_dummy_server, daemon=True).start()
+
+# =============================================================
+# SOZLAMALAR (TOKEN, ADMIN ID VA MANZILLAR)
+# =============================================================
+BOT_TOKEN = os.environ.get("BOT_TOKEN", "8600909706:AAFgIpZDVBBJAxWqXPiy9gXpx6Y8WS5nO-0")
+ADMIN_ID = int(os.environ.get("ADMIN_ID", 8735232214))
+
+CHANNEL_USERNAME = "MixShop_Kanal"
+ADMIN_USERNAME = "MixShop_Admin"
 
 # Mahsulotlar bazasi
 PRODUCTS = {
@@ -61,7 +84,6 @@ dp = Dispatcher(storage=MemoryStorage())
 # HANDLERS (LOGIKA)
 # =============================================================
 
-# Bekor qilish (/cancel)
 @dp.message(Command("cancel"))
 async def cancel_handler(message: types.Message, state: FSMContext):
     await state.clear()
@@ -71,12 +93,10 @@ async def cancel_handler(message: types.Message, state: FSMContext):
     )
     await state.set_state(OrderState.waiting_product_code)
 
-# 🟢 1. START (Tugmalar sizning kanalingizga va adminingizga olib boradi)
 @dp.message(CommandStart())
 async def cmd_start(message: types.Message, state: FSMContext):
     await state.clear()
     
-    # Silkali chiroyli tugmalar (O'zingizning havolalaringiz o'rnatildi)
     social_keyboard = InlineKeyboardMarkup(
         inline_keyboard=[
             [
@@ -95,7 +115,6 @@ async def cmd_start(message: types.Message, state: FSMContext):
     )
     await state.set_state(OrderState.waiting_product_code)
 
-# 🟢 2. Mahsulot kodini kiritish
 @dp.message(OrderState.waiting_product_code)
 async def process_product_code(message: types.Message, state: FSMContext):
     code = message.text.strip() if message.text else ""
@@ -130,7 +149,6 @@ async def process_product_code(message: types.Message, state: FSMContext):
             parse_mode="Markdown"
         )
 
-# 🟢 3. Buyurtma berish tugmasi
 @dp.callback_query(F.data == "start_order")
 async def start_order_callback(callback_query: types.CallbackQuery, state: FSMContext):
     await callback_query.answer()
@@ -145,7 +163,6 @@ async def start_order_callback(callback_query: types.CallbackQuery, state: FSMCo
     await callback_query.message.answer("To'lov turini tanlang:", reply_markup=keyboard)
     await state.set_state(OrderState.waiting_payment_type)
 
-# 🟢 4. To'lov turi tanlovi
 @dp.callback_query(OrderState.waiting_payment_type, F.data.in_(["pay_card", "pay_cash"]))
 async def process_payment_type(callback_query: types.CallbackQuery, state: FSMContext):
     await callback_query.answer()
@@ -155,7 +172,6 @@ async def process_payment_type(callback_query: types.CallbackQuery, state: FSMCo
     await callback_query.message.answer("👤 Ismingizni kiriting:")
     await state.set_state(OrderState.waiting_name)
 
-# 🟢 5. Ism kiritildi -> Telefon so'rash
 @dp.message(OrderState.waiting_name, F.text)
 async def process_name(message: types.Message, state: FSMContext):
     await state.update_data(user_name=message.text.strip())
@@ -171,7 +187,6 @@ async def process_name(message: types.Message, state: FSMContext):
     await message.answer("📞 Telefon raqamingizni kiriting yoki quyidagi tugmani bosing:", reply_markup=keyboard)
     await state.set_state(OrderState.waiting_phone)
 
-# 🟢 6. Telefon qabul qilish -> Lokatsiya so'rash
 @dp.message(OrderState.waiting_phone)
 async def process_phone(message: types.Message, state: FSMContext):
     if message.contact:
@@ -198,7 +213,6 @@ async def process_phone(message: types.Message, state: FSMContext):
     )
     await state.set_state(OrderState.waiting_location)
 
-# 🟢 7. Lokatsiya qabul qilish (Matn yoki GPS)
 @dp.message(OrderState.waiting_location)
 async def process_location(message: types.Message, state: FSMContext):
     if message.location:
@@ -223,7 +237,6 @@ async def process_location(message: types.Message, state: FSMContext):
     )
     await state.set_state(OrderState.waiting_quantity)
 
-# 🟢 8. Miqdor va Adminga buyurtma yuborish
 @dp.message(OrderState.waiting_quantity, F.text)
 async def process_quantity(message: types.Message, state: FSMContext):
     if not message.text.isdigit() or int(message.text) <= 0:
@@ -258,10 +271,8 @@ async def process_quantity(message: types.Message, state: FSMContext):
     )
 
     try:
-        # Adminga xabar yuborish
         await bot.send_message(chat_id=ADMIN_ID, text=admin_text, reply_markup=admin_keyboard, parse_mode="Markdown")
 
-        # GPS bo'lsa karta-lokatsiyani yuborish
         if user_data.get('latitude') and user_data.get('longitude'):
             await bot.send_location(chat_id=ADMIN_ID, latitude=user_data['latitude'], longitude=user_data['longitude'])
 
@@ -272,7 +283,6 @@ async def process_quantity(message: types.Message, state: FSMContext):
 
     await state.clear()
 
-# 🟢 9 & 10. Admin qarori (Tasdiqlash/Bekor qilish)
 @dp.callback_query(F.data.startswith("confirm_") | F.data.startswith("cancel_"))
 async def process_admin_decision(callback_query: types.CallbackQuery):
     action, user_id = callback_query.data.split("_")
@@ -321,19 +331,3 @@ if __name__ == "__main__":
         asyncio.run(main())
     except (KeyboardInterrupt, SystemExit):
         logging.info("Bot to'xtatildi!")
-        import os
-from http.server import HTTPServer, BaseHTTPRequestHandler
-import threading
-
-class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"Bot is alive!")
-
-def run_dummy_server():
-    port = int(os.environ.get("PORT", 8080))
-    server = HTTPServer(("0.0.0.0", port), SimpleHTTPRequestHandler)
-    server.serve_forever()
-
-threading.Thread(target=run_dummy_server, daemon=True).start()
