@@ -24,49 +24,49 @@ ADMIN_ID = 8735232214
 CHANNEL_USERNAME = "MixShop_Kanal"
 ADMIN_USERNAME = "MixShop_Admin"
 
-# Mahsulotlar bazasi (Sintaksis va kalitlar to'g'rilandi)
+# Mahsulotlar bazasi (Aynan siz bergan ma'lumotlar bilan)
 PRODUCTS = {
     "1": {
         "id": 1,
         "title": "Vannaxona Organayzeri",
-        "description": "✨ Tish pastasi dispenseri va stakanlari bor organayzer.\nDevorga teshmasdan yopishtiriladi.",
-        "price": "120,000 so'm",
-        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjavvB2ggCYflOHoV3PAA7r9yBX5sio7nwMq3I2coe_zf4fZg8IhDRss64JRZZxanCZCeaLxbBcuKT027Ztcn2ab9y_4FxAzbkXsKv9Vsm1EXhohW4o6-vT_BClxrpQRyKxhbHc2X40cJD9yvFGi8bdjYpPIWRFVRjWCDOKtcfytJ1_MwhjEIIyR2WnTwjmLhogPAW-ltCd5TGXoZqC2LVSVuwrjN74OPLsY0iTueZNET9CN5sXuS1Cq3lRnZPOsSEiyD-VZfsDp2f4rZuzcuooFCLowu8Xnn5w"
+        "description": "✨ Tish pastasi dispenseri va stakanlari bor qulay organayzer. Devorga teshmasdan yopishtiriladi.",
+        "price": "180,000 so'm",
+        "image_url": "https://picsum.photos/400/300"
     },
     "2": {
         "id": 2,
         "title": "Converse All Star (Qora)",
-        "description": "👟 Klassik qora Converse ketsi. Razmerlar: 36-44.",
-        "price": "250,000 so'm",
-        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjauoA_JHxK2NWPUMsH2jVcZRflDTpyIsOCs0pm4wC3JipNhZpF1iVeoRKYm1-WNG6tkISyGsShFcYAxe_YPqi4jlJf1PkrHLXsOd5wt0loiuS3ZDHtPyJ9QUd0U5iAw8s9ql1CJD-oUTHiubDmZCOEi67cfoWLh8wZRehwen4Zxk9UPVoIfPV9CY13yAMc9hHHEAL1lNgG_a6mpMr6NqrLr3GjnJ2yFYgrFCdg_pTMjMSIxGIwbkQW4uRGWLgUWWsXEZMF3biBw1-XG9HfMllU8Sa1DESLcOMw"
+        "description": "👟 Klassik va har doim urfda bo'lgan qora ketsi. Razmerlar: 36-44.",
+        "price": "100,000 so'm",
+        "image_url": "https://picsum.photos/400/301"
     },
     "3": {
         "id": 3,
         "title": "Converse All Star (Qizil)",
-        "description": "👟 Yorqin qizil Converse ketsi. Razmerlar: 36-44.",
-        "price": "250,000 so'm",
-        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjatfD2V_CHTIYWr7-2xwWLMv5UAiMofEpGu4Qgl8IMoBliWSxPCZsqNeyK3pb_tzkIJwI3l4diP2DOmMEwJ4ia3x5PRB6CMKan9Ue38pgwOR66XTYvuzNaIN4fxPT7tNvu4tENAD8Pp3ZzULoIfTnCT91S4DpR-Eg3167XdbGzcHXKXRuNDdOn5SAHoAFKkDuDSFCiSJROZU8KJWBr91PQp7HiWCxXxZ-EOZ6hdwT0HvsLveVYfs7WUOZCPTaE5_fpul-BWBZDRX3KkIGwhxC8skzHSe4wcUMw"
+        "description": "👟 Yorqin va zamonaviy qizil Converse ketsi. Razmerlar: 36-44.",
+        "price": "100,000 so'm",
+        "image_url": "https://picsum.photos/400/302"
     },
     "4": {
         "id": 4,
         "title": "Aylanuvchi Organayzer 360°",
-        "description": "🌀 Kosmetika va buyumlar uchun 360 daraja aylanuvchi organayzer.",
-        "price": "85,000 so'm",
-        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjatytwIfenHY9ia6HxJgViCUgQ8-Orv0VvO4yjc3g7cW9GZOBFwkQCHbVPZcozX_JVo3KKujDhlzp0Ys_G0rlo2lzRXsSod6yDLTnMh1dUt6qAwhntNe_A_-e0yOKn258OIdEYxVvQ5YwK5brb9w1A-inp3PBdcl7A56cJhNV4jX6eOK8i9OXIz43x1mGXsnIeR56cY_6NjMSCk72LhzU_YsVNxzHNFo4MpOkT7dv0TYydCSYSnSHA-OIuS0yukriKETWZAZzNyOhrDzxEQRdZR46w6o-1ry"
+        "description": "🌾 Guruch va boshqa dukkakli mahsulotlar uchun 360 daraja aylanuvchi,cshinam organayzer.",
+        "price": "324,000 so'm",
+        "image_url": "https://picsum.photos/400/303"
     },
     "5": {
         "id": 5,
         "title": "Dori Bo'lgich va Maydalagich",
-        "description": "💊 Tabletka va dorilarni bo'lish hamda maydalash uchun 2-in-1 moslama.",
-        "price": "35,000 so'm",
-        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjatD70s_zmIHQOnVl5O9YP0oyVTalj-oQRKlglmkndOoV0GGwRYmsLGBcaAy3jjX-McK77DY6liAH6Qd3dXhNMKfGziKEOrM_VrpQfUylTI1UMwJNuVdPQIaNu0p73wUv8JkresaZJKSxGo6RLL_3yJn_PUa55s29HusAQyxZpf9fT-ek4wvXb5y5HsHFn4T6pd7XBAhwN82av6ZcA88hgZZDkxAi6QOUGakk7E6M2WkKFb45Pgtpe_ucmhZW34XELql1xvBbKGnllOK2Z6C_uIETetfV2Jd"
+        "description": "💊 Tabletka va dorilarni teng bo'lish hamda maydalash uchun 2-in-1 moslama.",
+        "price": "36,000 so'm",
+        "image_url": "https://picsum.photos/400/304"
     },
     "6": {
         "id": 6,
         "title": "Jo'mrakli Ichimlik Idishi (3.5L)",
-        "description": "🍹 Muzlatgich uchun jo'mrakli 3.5 litrli limonad va suv idishi.",
-        "price": "75,000 so'm",
-        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjavv8IihExaFyLcGOeumBTnqpPqiyhtsHAL7JZRKBz6gwapZSSRVqQjMCJGDbc0eTmrEu7ZfbwVhw7HOR_osC4Y97Ith1gj5glZorzWQkzgQLLeaw-zlxqBnN9AGbX0g6iowb0DzUMlCsBQMgykLhzBqoyyGlTYWegJrbynjaSbEFp3G72ulZ_EHhN6D2sVYpHYjZOn5xL3mble3Ah8yaZcjdstzUouEmt_7f0pqSfAn6IMWAl-prdc9Ggf0dQUepJdG0s6ED3r86gh91sSdj2C-tIIRVko5BA"
+        "description": "🍹 Muzlatgich uchun maxsus jo'mrakli limonad va suv idishi.",
+        "price": "80,000 so'm",
+        "image_url": "https://picsum.photos/400/305"
     }
 }
 
@@ -353,11 +353,6 @@ async def main():
 if __name__ == "__main__":
     if sys.platform == 'win32':
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
-    
-    try:
-        asyncio.run(main())
-    except (KeyboardInterrupt, SystemExit):
-        logging.info("Bot to'xtatildi!")
     
     try:
         asyncio.run(main())
