@@ -1,13 +1,9 @@
-import os
 import asyncio
 import logging
 import re
 import sys
-import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
-
 from aiogram import Bot, Dispatcher, F, types
-from aiogram.filters import Command, CommandStart
+from aiogram.filters import Command, CommandObject, CommandStart
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
 from aiogram.fsm.storage.memory import MemoryStorage
@@ -20,48 +16,64 @@ from aiogram.types import (
 )
 
 # =============================================================
-# 🌐 RENDER PORTINI FOALLASHTIRUVCHI DUMMY SERVER
+# SOZLAMALAR
 # =============================================================
-class SimpleHTTPRequestHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"Bot is alive!")
-
-    def log_message(self, format, *args):
-        # Keraksiz HTTP loglarini yashirish
-        return
-
-def run_dummy_server():
-    port = int(os.environ.get("PORT", 10000))
-    server = HTTPServer(("0.0.0.0", port), SimpleHTTPRequestHandler)
-    server.serve_forever()
-
-# Serverni bot start berilishidan oldin alohida thread'da ishga tushiramiz
-threading.Thread(target=run_dummy_server, daemon=True).start()
-
-# =============================================================
-# SOZLAMALAR (TOKEN, ADMIN ID VA MANZILLAR)
-# =============================================================
-BOT_TOKEN = os.environ.get("BOT_TOKEN", "8600909706:AAFgIpZDVBBJAxWqXPiy9gXpx6Y8WS5nO-0")
-ADMIN_ID = int(os.environ.get("ADMIN_ID", 8735232214))
+BOT_TOKEN = "8600909706:AAFgIpZDVBBJAxWqXPiy9gXpx6Y8WS5nO-0"
+ADMIN_ID = 8735232214
 
 CHANNEL_USERNAME = "MixShop_Kanal"
 ADMIN_USERNAME = "MixShop_Admin"
 
-# Mahsulotlar bazasi
+# Mahsulotlar bazasi (Sintaksis va kalitlar to'g'rilandi)
 PRODUCTS = {
-    "001": {
-        "name": "Soch geli",
-        "price": "50 000 so'm",
-        "photo": "https://picsum.photos/400/300",
+    "1": {
+        "id": 1,
+        "title": "Vannaxona Organayzeri",
+        "description": "✨ Tish pastasi dispenseri va stakanlari bor organayzer.\nDevorga teshmasdan yopishtiriladi.",
+        "price": "120,000 so'm",
+        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjavvB2ggCYflOHoV3PAA7r9yBX5sio7nwMq3I2coe_zf4fZg8IhDRss64JRZZxanCZCeaLxbBcuKT027Ztcn2ab9y_4FxAzbkXsKv9Vsm1EXhohW4o6-vT_BClxrpQRyKxhbHc2X40cJD9yvFGi8bdjYpPIWRFVRjWCDOKtcfytJ1_MwhjEIIyR2WnTwjmLhogPAW-ltCd5TGXoZqC2LVSVuwrjN74OPLsY0iTueZNET9CN5sXuS1Cq3lRnZPOsSEiyD-VZfsDp2f4rZuzcuooFCLowu8Xnn5w"
     },
-    "002": {
-        "name": "Soat",
-        "price": "150 000 so'm",
-        "photo": "https://picsum.photos/400/301",
+    "2": {
+        "id": 2,
+        "title": "Converse All Star (Qora)",
+        "description": "👟 Klassik qora Converse ketsi. Razmerlar: 36-44.",
+        "price": "250,000 so'm",
+        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjauoA_JHxK2NWPUMsH2jVcZRflDTpyIsOCs0pm4wC3JipNhZpF1iVeoRKYm1-WNG6tkISyGsShFcYAxe_YPqi4jlJf1PkrHLXsOd5wt0loiuS3ZDHtPyJ9QUd0U5iAw8s9ql1CJD-oUTHiubDmZCOEi67cfoWLh8wZRehwen4Zxk9UPVoIfPV9CY13yAMc9hHHEAL1lNgG_a6mpMr6NqrLr3GjnJ2yFYgrFCdg_pTMjMSIxGIwbkQW4uRGWLgUWWsXEZMF3biBw1-XG9HfMllU8Sa1DESLcOMw"
     },
+    "3": {
+        "id": 3,
+        "title": "Converse All Star (Qizil)",
+        "description": "👟 Yorqin qizil Converse ketsi. Razmerlar: 36-44.",
+        "price": "250,000 so'm",
+        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjatfD2V_CHTIYWr7-2xwWLMv5UAiMofEpGu4Qgl8IMoBliWSxPCZsqNeyK3pb_tzkIJwI3l4diP2DOmMEwJ4ia3x5PRB6CMKan9Ue38pgwOR66XTYvuzNaIN4fxPT7tNvu4tENAD8Pp3ZzULoIfTnCT91S4DpR-Eg3167XdbGzcHXKXRuNDdOn5SAHoAFKkDuDSFCiSJROZU8KJWBr91PQp7HiWCxXxZ-EOZ6hdwT0HvsLveVYfs7WUOZCPTaE5_fpul-BWBZDRX3KkIGwhxC8skzHSe4wcUMw"
+    },
+    "4": {
+        "id": 4,
+        "title": "Aylanuvchi Organayzer 360°",
+        "description": "🌀 Kosmetika va buyumlar uchun 360 daraja aylanuvchi organayzer.",
+        "price": "85,000 so'm",
+        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjatytwIfenHY9ia6HxJgViCUgQ8-Orv0VvO4yjc3g7cW9GZOBFwkQCHbVPZcozX_JVo3KKujDhlzp0Ys_G0rlo2lzRXsSod6yDLTnMh1dUt6qAwhntNe_A_-e0yOKn258OIdEYxVvQ5YwK5brb9w1A-inp3PBdcl7A56cJhNV4jX6eOK8i9OXIz43x1mGXsnIeR56cY_6NjMSCk72LhzU_YsVNxzHNFo4MpOkT7dv0TYydCSYSnSHA-OIuS0yukriKETWZAZzNyOhrDzxEQRdZR46w6o-1ry"
+    },
+    "5": {
+        "id": 5,
+        "title": "Dori Bo'lgich va Maydalagich",
+        "description": "💊 Tabletka va dorilarni bo'lish hamda maydalash uchun 2-in-1 moslama.",
+        "price": "35,000 so'm",
+        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjatD70s_zmIHQOnVl5O9YP0oyVTalj-oQRKlglmkndOoV0GGwRYmsLGBcaAy3jjX-McK77DY6liAH6Qd3dXhNMKfGziKEOrM_VrpQfUylTI1UMwJNuVdPQIaNu0p73wUv8JkresaZJKSxGo6RLL_3yJn_PUa55s29HusAQyxZpf9fT-ek4wvXb5y5HsHFn4T6pd7XBAhwN82av6ZcA88hgZZDkxAi6QOUGakk7E6M2WkKFb45Pgtpe_ucmhZW34XELql1xvBbKGnllOK2Z6C_uIETetfV2Jd"
+    },
+    "6": {
+        "id": 6,
+        "title": "Jo'mrakli Ichimlik Idishi (3.5L)",
+        "description": "🍹 Muzlatgich uchun jo'mrakli 3.5 litrli limonad va suv idishi.",
+        "price": "75,000 so'm",
+        "image_url": "https://lh3.googleusercontent.com/gg/ACRwjavv8IihExaFyLcGOeumBTnqpPqiyhtsHAL7JZRKBz6gwapZSSRVqQjMCJGDbc0eTmrEu7ZfbwVhw7HOR_osC4Y97Ith1gj5glZorzWQkzgQLLeaw-zlxqBnN9AGbX0g6iowb0DzUMlCsBQMgykLhzBqoyyGlTYWegJrbynjaSbEFp3G72ulZ_EHhN6D2sVYpHYjZOn5xL3mble3Ah8yaZcjdstzUouEmt_7f0pqSfAn6IMWAl-prdc9Ggf0dQUepJdG0s6ED3r86gh91sSdj2C-tIIRVko5BA"
+    }
 }
+
+# Kodni tozalash funksiyasi (001 -> 1, prod_1 -> 1 ga aylantiradi)
+def normalize_code(code: str) -> str:
+    cleaned = code.lower().replace("prod_", "").lstrip("0")
+    return cleaned if cleaned else "0"
 
 # =============================================================
 # FSM HOLATLARI
@@ -81,9 +93,40 @@ bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher(storage=MemoryStorage())
 
 # =============================================================
-# HANDLERS (LOGIKA)
+# HANDLERS
 # =============================================================
 
+async def send_product_info(message: types.Message, state: FSMContext, code: str):
+    norm_code = normalize_code(code)
+    
+    if norm_code in PRODUCTS:
+        product = PRODUCTS[norm_code]
+        await state.update_data(product_code=norm_code, product_name=product["title"])
+
+        keyboard = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [InlineKeyboardButton(text="🛒 Buyurtma berish", callback_data="start_order")]
+            ]
+        )
+
+        caption_text = f"📦 **{product['title']}**\n\n{product['description']}\n\n💰 **Narxi:** {product['price']}"
+
+        try:
+            await message.answer_photo(
+                photo=product["image_url"],
+                caption=caption_text,
+                reply_markup=keyboard,
+                parse_mode="Markdown"
+            )
+        except Exception:
+            await message.answer(caption_text, reply_markup=keyboard, parse_mode="Markdown")
+    else:
+        await message.answer(
+            "❌ Bunday kodli mahsulot topilmadi.\nQaytadan kiriting (Masalan: `1` yoki `001`):",
+            parse_mode="Markdown"
+        )
+
+# Bekor qilish (/cancel)
 @dp.message(Command("cancel"))
 async def cancel_handler(message: types.Message, state: FSMContext):
     await state.clear()
@@ -93,62 +136,40 @@ async def cancel_handler(message: types.Message, state: FSMContext):
     )
     await state.set_state(OrderState.waiting_product_code)
 
+# 🟢 1. START
 @dp.message(CommandStart())
-async def cmd_start(message: types.Message, state: FSMContext):
+async def cmd_start(message: types.Message, command: CommandObject, state: FSMContext):
     await state.clear()
-    
-    social_keyboard = InlineKeyboardMarkup(
-        inline_keyboard=[
-            [
-                InlineKeyboardButton(text="📢 Bizning Kanal", url=f"https://t.me/{CHANNEL_USERNAME}"),
-                InlineKeyboardButton(text="💬 Admin", url=f"https://t.me/{ADMIN_USERNAME}")
+    args = command.args
+
+    if args:
+        await send_product_info(message, state, args)
+    else:
+        social_keyboard = InlineKeyboardMarkup(
+            inline_keyboard=[
+                [
+                    InlineKeyboardButton(text="📢 Bizning Kanal", url=f"https://t.me/{CHANNEL_USERNAME}"),
+                    InlineKeyboardButton(text="💬 Admin", url=f"https://t.me/{ADMIN_USERNAME}")
+                ]
             ]
-        ]
-    )
+        )
 
-    await message.answer(
-        "👋 **MixShop** ga xush kelibsiz!\n\n"
-        "📦 Mahsulot kodini kiriting.\n\n"
-        "Masalan: `001`",
-        parse_mode="Markdown",
-        reply_markup=social_keyboard
-    )
-    await state.set_state(OrderState.waiting_product_code)
+        await message.answer(
+            "👋 **MixShop** ga xush kelibsiz!\n\n"
+            "📦 Mahsulot kodini kiriting.\n\n"
+            "Masalan: `1` yoki `001`",
+            parse_mode="Markdown",
+            reply_markup=social_keyboard
+        )
+        await state.set_state(OrderState.waiting_product_code)
 
+# 🟢 2. Mahsulot kodini kiritish
 @dp.message(OrderState.waiting_product_code)
 async def process_product_code(message: types.Message, state: FSMContext):
     code = message.text.strip() if message.text else ""
+    await send_product_info(message, state, code)
 
-    if code in PRODUCTS:
-        product = PRODUCTS[code]
-        await state.update_data(product_code=code, product_name=product["name"])
-
-        keyboard = InlineKeyboardMarkup(
-            inline_keyboard=[
-                [InlineKeyboardButton(text="🛒 Buyurtma berish", callback_data="start_order")]
-            ]
-        )
-
-        caption_text = f"📦 **{product['name']}**\n\n💰 **Narxi:** {product['price']}"
-
-        try:
-            if product.get("photo"):
-                await message.answer_photo(
-                    photo=product["photo"],
-                    caption=caption_text,
-                    reply_markup=keyboard,
-                    parse_mode="Markdown"
-                )
-            else:
-                await message.answer(caption_text, reply_markup=keyboard, parse_mode="Markdown")
-        except Exception:
-            await message.answer(caption_text, reply_markup=keyboard, parse_mode="Markdown")
-    else:
-        await message.answer(
-            "❌ Bunday kodli mahsulot topilmadi.\nQaytadan kiriting (Masalan: `001`):",
-            parse_mode="Markdown"
-        )
-
+# 🟢 3. Buyurtma berish tugmasi
 @dp.callback_query(F.data == "start_order")
 async def start_order_callback(callback_query: types.CallbackQuery, state: FSMContext):
     await callback_query.answer()
@@ -163,6 +184,7 @@ async def start_order_callback(callback_query: types.CallbackQuery, state: FSMCo
     await callback_query.message.answer("To'lov turini tanlang:", reply_markup=keyboard)
     await state.set_state(OrderState.waiting_payment_type)
 
+# 🟢 4. To'lov turi tanlovi
 @dp.callback_query(OrderState.waiting_payment_type, F.data.in_(["pay_card", "pay_cash"]))
 async def process_payment_type(callback_query: types.CallbackQuery, state: FSMContext):
     await callback_query.answer()
@@ -172,6 +194,7 @@ async def process_payment_type(callback_query: types.CallbackQuery, state: FSMCo
     await callback_query.message.answer("👤 Ismingizni kiriting:")
     await state.set_state(OrderState.waiting_name)
 
+# 🟢 5. Ism -> Telefon
 @dp.message(OrderState.waiting_name, F.text)
 async def process_name(message: types.Message, state: FSMContext):
     await state.update_data(user_name=message.text.strip())
@@ -187,6 +210,7 @@ async def process_name(message: types.Message, state: FSMContext):
     await message.answer("📞 Telefon raqamingizni kiriting yoki quyidagi tugmani bosing:", reply_markup=keyboard)
     await state.set_state(OrderState.waiting_phone)
 
+# 🟢 6. Telefon -> Lokatsiya
 @dp.message(OrderState.waiting_phone)
 async def process_phone(message: types.Message, state: FSMContext):
     if message.contact:
@@ -213,6 +237,7 @@ async def process_phone(message: types.Message, state: FSMContext):
     )
     await state.set_state(OrderState.waiting_location)
 
+# 🟢 7. Lokatsiya
 @dp.message(OrderState.waiting_location)
 async def process_location(message: types.Message, state: FSMContext):
     if message.location:
@@ -232,11 +257,12 @@ async def process_location(message: types.Message, state: FSMContext):
         return
 
     await message.answer(
-        "🔢 Nechta mahsulot olasiz?\n\nMasalan: 4",
+        "🔢 Nechta mahsulot olasiz?\n\nMasalan: 1",
         reply_markup=ReplyKeyboardRemove()
     )
     await state.set_state(OrderState.waiting_quantity)
 
+# 🟢 8. Miqdor -> Adminga yuborish
 @dp.message(OrderState.waiting_quantity, F.text)
 async def process_quantity(message: types.Message, state: FSMContext):
     if not message.text.isdigit() or int(message.text) <= 0:
@@ -283,6 +309,7 @@ async def process_quantity(message: types.Message, state: FSMContext):
 
     await state.clear()
 
+# 🟢 9 & 10. Admin tasdiqlashi
 @dp.callback_query(F.data.startswith("confirm_") | F.data.startswith("cancel_"))
 async def process_admin_decision(callback_query: types.CallbackQuery):
     action, user_id = callback_query.data.split("_")
@@ -326,6 +353,11 @@ async def main():
 if __name__ == "__main__":
     if sys.platform == 'win32':
         asyncio.set_event_loop_policy(asyncio.WindowsSelectorEventLoopPolicy())
+    
+    try:
+        asyncio.run(main())
+    except (KeyboardInterrupt, SystemExit):
+        logging.info("Bot to'xtatildi!")
     
     try:
         asyncio.run(main())
